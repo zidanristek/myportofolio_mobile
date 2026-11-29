@@ -27,6 +27,7 @@ Cek kode dengan `flutter analyze` dan jalankan tes dengan `flutter test`.
 | Tugas 7 | Identitas sendiri, 4 tombol (Lihat Proyek, Lihat Experience, Tambah Proyek, Logout) dengan warna dari palet web, konfirmasi Logout, halaman bisa di-scroll, dan tes widget |
 | Tutorial 09 | Import `material_ui`, `LeftDrawer` (Home, Add Project), `ProjectFormPage` dengan validasi dan dialog data, kartu Tambah Proyek membuka form, struktur `screens/` dan `widgets/` |
 | Tugas 8 | `ExperienceFormPage` mengikuti model `Experience` di web (judul, deskripsi, kategori, thumbnail, tanggal mulai/selesai dengan `showDatePicker()`, switch masih berjalan), validasi panjang, URL, dan urutan tanggal, dialog ringkasan, kartu Tambah Experience (`Navigator.push`), opsi Add Experience di drawer, dan tes widget |
+| Tugas 9 | //TODO |
 
 ## Pertanyaan Reflektif
 
@@ -46,6 +47,13 @@ Cek kode dengan `flutter analyze` dan jalankan tes dengan `flutter test`.
 3. Form-nya pakai layout satu kolom biar gampang diisi berurutan di mobile, `Padding` ngasih spacing antar input, dan `SingleChildScrollView` bikin form scrollable jadi button Simpan tetap reachable waktu screen sempit atau keyboard muncul.
 4. `GlobalKey<FormState>` dipakai buat manggil `validate()` yang ngejalanin semua `validator` dan nampilin error message di field yang invalid, contohnya thumbnail `example.com/a.png` di-reject karena nggak diawali `http://` atau `https://`, dan `TextInputType.url` aja nggak cukup karena itu cuma ngubah layout keyboard, user tetap bisa ketik atau paste input apa aja.
 
+### Assignment 9
+
+1. //TODO
+2. //TODO
+3. //TODO
+4. //TODO
+
 ## AI Disclosure
 
 ### Tugas 7
@@ -55,3 +63,7 @@ Mostly kebanyakan masih ngikutin tutorial, ngelihat tutorial youtube terkait flu
 ### Tugas 8
 
 Pakai Claude buat bantu ngeplan dari checklist tugas agar memenuhi 100% rubrik penilaian, ngebantu ngenulis `ExperienceFormPage` yang fieldnya di fetch  dari model `Experience` di web, dan bantu ngenulis tes widget. Kekurangannya kelihatan pas AI-nya malah minta saya reskontruksi semua file dan ujung-ujungnya banyak yg error akibat overthinking itu, jadi harus aku cek dan benerin di commit `style: normalize line endings to lf`, terus first test juga gagal karena card kelima ada di outside layar dan finder teksnya agak aneh, jadi tetap harus dicek manual lewat `flutter test` dan dijalanin langsung di Chrome.
+
+### Tugas 9
+
+//TODO
