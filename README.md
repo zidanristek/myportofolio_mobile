@@ -80,10 +80,10 @@ Cek kode dengan `flutter analyze`, format dengan `dart format lib test`, dan jal
 
 ### Assignment 9
 
-1. //TODO
-2. //TODO
-3. //TODO
-4. //TODO
+1. Model otomatis ngubah camelCase jadi snake_case. Field dari server kayak `id` juga nggak ikut kekirim pas POST. Kalau pakai `Map` mentah, typo `'is_finshed'` bakal di-ignore DRF tanpa error. Akibatnya experience yang udah selesai malah kesimpen masih berjalan.
+2. `build()` bisa kepanggil berkali-kali dan tiap rebuild bakal kirim request baru. `ApiException` bawa status code jadi 401 bisa ditangani beda dari error lain. Kalau `null` kita nggak tahu itu error atau data kosong.
+3. Session butuh cookie dan CSRF yang ribet buat Flutter. Token cukup lewat header `Authorization: Token <key>`. Session tetap aktif buat halaman web dan Django admin.
+4. Job `build` jalanin `build_runner` lalu format check dan `flutter analyze` lalu `very_good test` dengan coverage. Kalau lulus baru `build_apk` nge-build APK release dan upload artifact `app-release-apk`. `*.g.dart` itu hasil generate jadi gampang basi kalau di-commit. CI tinggal generate ulang sebelum analyze dan build.
 
 ## AI Disclosure
 
