@@ -111,8 +111,9 @@ void main() {
     });
   });
 
-  testWidgets('Tambah Experience card opens the form and back returns',
-      (tester) async {
+  testWidgets('Tambah Experience card opens the form and back returns', (
+    tester,
+  ) async {
     await tester.pumpWidget(const MyApp());
 
     await tester.ensureVisible(find.text('Tambah Experience'));
@@ -125,8 +126,9 @@ void main() {
     expect(find.text('PBP E'), findsOneWidget);
   });
 
-  testWidgets('drawer opens the experience form and Home returns',
-      (tester) async {
+  testWidgets('drawer opens the experience form and Home returns', (
+    tester,
+  ) async {
     // Same reason as the project drawer test: the test font wraps the header.
     tester.platformDispatcher.textScaleFactorTestValue = 0.5;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -161,7 +163,10 @@ void main() {
 
     expect(find.text('Judul tidak boleh kosong!'), findsOneWidget);
     expect(find.text('Deskripsi tidak boleh kosong!'), findsOneWidget);
-    expect(find.text('URL harus diawali http:// atau https://'), findsOneWidget);
+    expect(
+      find.text('URL harus diawali http:// atau https://'),
+      findsOneWidget,
+    );
     expect(find.text('Pilih tanggal mulai!'), findsOneWidget);
     expect(
       find.text('Pilih tanggal selesai atau tandai masih berjalan!'),
@@ -170,8 +175,9 @@ void main() {
     expect(find.byType(AlertDialog), findsNothing);
   });
 
-  testWidgets('valid input on a narrow screen shows the summary dialog',
-      (tester) async {
+  testWidgets('valid input on a narrow screen shows the summary dialog', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -215,8 +221,9 @@ void main() {
     expect(find.text('Belum ada experience.'), findsOneWidget);
   });
 
-  testWidgets('ongoing hides the end date and shows it in the dialog',
-      (tester) async {
+  testWidgets('ongoing hides the end date and shows it in the dialog', (
+    tester,
+  ) async {
     await _pumpLoggedInForm(tester);
 
     await tester.enterText(
@@ -239,8 +246,9 @@ void main() {
     );
   });
 
-  testWidgets('a revoked token clears the session and asks to log in',
-      (tester) async {
+  testWidgets('a revoked token clears the session and asks to log in', (
+    tester,
+  ) async {
     final api = ApiClient(
       baseUrl: 'http://test',
       client: MockClient((request) async {

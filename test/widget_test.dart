@@ -16,10 +16,12 @@ void main() {
     await tester.pumpWidget(const MyApp());
 
     final colors = tester
-        .widgetList<Material>(find.descendant(
-          of: find.byType(GridView),
-          matching: find.byType(Material),
-        ))
+        .widgetList<Material>(
+          find.descendant(
+            of: find.byType(GridView),
+            matching: find.byType(Material),
+          ),
+        )
         .map((m) => m.color)
         .toList();
 
@@ -34,7 +36,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AlertDialog), findsNothing);
-    expect(find.text('Kamu telah menekan tombol Lihat Proyek!'), findsOneWidget);
+    expect(
+      find.text('Kamu telah menekan tombol Lihat Proyek!'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('logout waits for confirmation', (tester) async {
@@ -78,8 +83,9 @@ void main() {
     expect(find.text('PBP E'), findsOneWidget);
   });
 
-  testWidgets('Tambah Proyek card opens the form and back returns',
-      (tester) async {
+  testWidgets('Tambah Proyek card opens the form and back returns', (
+    tester,
+  ) async {
     await tester.pumpWidget(const MyApp());
 
     await tester.tap(find.text('Tambah Proyek'));
@@ -91,8 +97,7 @@ void main() {
     expect(find.text('PBP E'), findsOneWidget);
   });
 
-  testWidgets('project form validates before showing its data',
-      (tester) async {
+  testWidgets('project form validates before showing its data', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: ProjectFormPage()));
     final save = find.text('Save');
 
@@ -104,9 +109,13 @@ void main() {
     expect(find.byType(AlertDialog), findsNothing);
 
     await tester.enterText(
-        find.widgetWithText(TextFormField, 'Nama Proyek'), 'Resik');
+      find.widgetWithText(TextFormField, 'Nama Proyek'),
+      'Resik',
+    );
     await tester.enterText(
-        find.widgetWithText(TextFormField, 'Deskripsi Proyek'), 'Bank sampah');
+      find.widgetWithText(TextFormField, 'Deskripsi Proyek'),
+      'Bank sampah',
+    );
     await tester.ensureVisible(save);
     await tester.tap(save);
     await tester.pumpAndSettle();
