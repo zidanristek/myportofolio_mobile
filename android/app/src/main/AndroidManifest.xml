@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Needed to call the Django API from a release build -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:label="myportofolio_mobile"
         android:name="${applicationName}"

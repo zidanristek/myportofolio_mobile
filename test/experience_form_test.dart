@@ -1,7 +1,66 @@
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:myportofolio_mobile/main.dart';
 import 'package:myportofolio_mobile/screens/experience_form.dart';
+import 'package:myportofolio_mobile/services/api_client.dart';
+import 'package:myportofolio_mobile/services/auth_state.dart';
+import 'package:provider/provider.dart';
+
+/// Server tiruan: login memberi token, POST mengembalikan experience
+/// seperti DRF, GET daftar selalu kosong.
+final _posts = <http.Request>[];
+final _api = ApiClient(
+  baseUrl: 'http://test',
+  client: MockClient((request) async {
+    if (request.url.path == '/api/v1/auth/login/') {
+      return http.Response(
+        jsonEncode({'token': 'abc', 'username': 'owner', 'is_superuser': true}),
+        200,
+      );
+    }
+    if (request.method == 'POST') {
+      _posts.add(request);
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      final finished = body['is_finished'] as bool;
+      final now = DateTime.now().toUtc().toIso8601String();
+      return http.Response(
+        jsonEncode({
+          ...body,
+          'id': '1',
+          'category_display': experienceCategories[body['category']],
+          'thumbnail_url': body['thumbnail'],
+          'started_at': now,
+          'ended_at': finished ? now : null,
+          'is_ongoing': !finished,
+          'star_count': 0,
+          'is_starred': false,
+          'starred_by_names': '',
+        }),
+        201,
+      );
+    }
+    return http.Response('[]', 200);
+  }),
+);
+
+Future<void> _pumpLoggedInForm(WidgetTester tester) async {
+  _posts.clear();
+  final auth = AuthState(_api);
+  await auth.login('owner', 'password');
+  await tester.pumpWidget(
+    MultiProvider(
+      providers: [
+        Provider.value(value: _api),
+        ChangeNotifierProvider.value(value: auth),
+      ],
+      child: const MaterialApp(home: ExperienceFormPage()),
+    ),
+  );
+}
 
 Future<void> _pickToday(WidgetTester tester, String label) async {
   final field = find.widgetWithText(TextFormField, label);
@@ -52,8 +111,9 @@ void main() {
     });
   });
 
-  testWidgets('Tambah Experience card opens the form and back returns',
-      (tester) async {
+  testWidgets('Tambah Experience card opens the form and back returns', (
+    tester,
+  ) async {
     await tester.pumpWidget(const MyApp());
 
     await tester.ensureVisible(find.text('Tambah Experience'));
@@ -66,8 +126,9 @@ void main() {
     expect(find.text('PBP E'), findsOneWidget);
   });
 
-  testWidgets('drawer opens the experience form and Home returns',
-      (tester) async {
+  testWidgets('drawer opens the experience form and Home returns', (
+    tester,
+  ) async {
     // Same reason as the project drawer test: the test font wraps the header.
     tester.platformDispatcher.textScaleFactorTestValue = 0.5;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -102,7 +163,10 @@ void main() {
 
     expect(find.text('Judul tidak boleh kosong!'), findsOneWidget);
     expect(find.text('Deskripsi tidak boleh kosong!'), findsOneWidget);
-    expect(find.text('URL harus diawali http:// atau https://'), findsOneWidget);
+    expect(
+      find.text('URL harus diawali http:// atau https://'),
+      findsOneWidget,
+    );
     expect(find.text('Pilih tanggal mulai!'), findsOneWidget);
     expect(
       find.text('Pilih tanggal selesai atau tandai masih berjalan!'),
@@ -111,12 +175,13 @@ void main() {
     expect(find.byType(AlertDialog), findsNothing);
   });
 
-  testWidgets('valid input on a narrow screen shows the summary dialog',
-      (tester) async {
+  testWidgets('valid input on a narrow screen shows the summary dialog', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MaterialApp(home: ExperienceFormPage()));
+    await _pumpLoggedInForm(tester);
 
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Judul Experience'),
@@ -139,16 +204,27 @@ void main() {
       find.textContaining('Kategori: Full-Time', findRichText: true),
       findsOneWidget,
     );
+    expect(_posts.single.headers['Authorization'], 'Token abc');
+    expect(jsonDecode(_posts.single.body), {
+      'title': 'Asisten Dosen PBP',
+      'description': 'Membantu lab Flutter',
+      'category': 'full-time',
+      'thumbnail': '',
+      'position': 0,
+      'is_finished': true,
+    });
 
+    // Form dibuka tanpa halaman sebelumnya, jadi OK membuka daftar.
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsNothing);
-    expect(find.text('Add Experience Form'), findsOneWidget);
+    expect(find.text('Belum ada experience.'), findsOneWidget);
   });
 
-  testWidgets('ongoing hides the end date and shows it in the dialog',
-      (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: ExperienceFormPage()));
+  testWidgets('ongoing hides the end date and shows it in the dialog', (
+    tester,
+  ) async {
+    await _pumpLoggedInForm(tester);
 
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Judul Experience'),
@@ -168,5 +244,47 @@ void main() {
       find.textContaining('Selesai: Masih berjalan', findRichText: true),
       findsOneWidget,
     );
+  });
+
+  testWidgets('a revoked token clears the session and asks to log in', (
+    tester,
+  ) async {
+    final api = ApiClient(
+      baseUrl: 'http://test',
+      client: MockClient((request) async {
+        if (request.url.path == '/api/v1/auth/login/') {
+          return http.Response('{"token": "old", "username": "owner"}', 200);
+        }
+        return http.Response('{"detail": "Invalid token."}', 401);
+      }),
+    );
+    final auth = AuthState(api);
+    await auth.login('owner', 'password');
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          Provider.value(value: api),
+          ChangeNotifierProvider.value(value: auth),
+        ],
+        child: const MaterialApp(home: ExperienceFormPage()),
+      ),
+    );
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Judul Experience'),
+      'Riset',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Deskripsi'),
+      'Riset AI',
+    );
+    await _pickToday(tester, 'Tanggal Mulai');
+    await tester.tap(find.text('Masih berjalan'));
+    await tester.pumpAndSettle();
+    await _save(tester);
+
+    expect(auth.isLoggedIn, isFalse);
+    expect(find.text('Sesi habis, silakan login lagi.'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, 'Password'), findsOneWidget);
   });
 }
