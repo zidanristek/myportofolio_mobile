@@ -97,4 +97,4 @@ Pakai Claude buat bantu ngeplan dari checklist tugas agar memenuhi 100% rubrik p
 
 ### Tugas 9
 
-//TODO
+Pakai Claude buat ngeplan checklist Tugas 9 jadi beberapa bagian kecil agar sesuai 100% rubrik penilaian. Claude juga bantu ngoreksi model Experience, ApiClient, AuthState, halaman Login, halaman daftar dan detail, refactor form, tes MockClient, dan workflow CI agar tidak ada bug. Di backend Claude bantu ngecek token login, CORS, dan tesnya di branch feat/token-auth. Ada beberapa yang salah dari AI. Button`Coba` lagi sempat crash karena setState ngembaliin Future. CI juga gagal build APK karena runner pakai Flutter 3.50.1 yang nolak Gradle 8.14, jadi versinya di pin ke 3.47.9. Tanggal mulai di form juga ternyata ngga kesimpen karena started_at diisi server. Semua aku cek lewat flutter analyze, flutter test, dan CI yang hijau, terus dicoba langsung di Chrome sambil ngecek datanya muncul di web Django.
