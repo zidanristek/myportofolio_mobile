@@ -1,5 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:myportofolio_mobile/models/experience.dart';
+import 'package:myportofolio_mobile/screens/experience_list.dart';
+import 'package:myportofolio_mobile/screens/login.dart';
+import 'package:myportofolio_mobile/services/api_client.dart';
+import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
+import 'package:provider/provider.dart';
 
 /// Pilihan kategori, sama dengan `Experience.EXPERIENCE_CHOICES` di web.
 const experienceCategories = {
@@ -83,6 +89,7 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
   DateTime? _startedAt;
   DateTime? _endedAt;
   bool _ongoing = false;
+  bool _saving = false;
 
   @override
   void dispose() {
@@ -122,19 +129,74 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
     );
   }
 
-  /// Dialog hanya muncul kalau semua input lolos validasi.
-  void _save() {
+  /// Mengirim experience ke `POST /api/v1/experiences/` dengan token
+  /// dari [AuthState], lalu menampilkan data yang disimpan server.
+  Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    final thumbnail = _thumbnailController.text.trim();
+    if (!await ensureLoggedIn(context) || !mounted) return;
+    final auth = context.read<AuthState>();
+    final api = context.read<ApiClient>();
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _saving = true);
+    try {
+      final saved = await api.createExperience(
+        Experience(
+          title: _titleController.text.trim(),
+          description: _descriptionController.text.trim(),
+          category: _category,
+          thumbnail: _thumbnailController.text.trim(),
+          isFinished: !_ongoing,
+        ),
+        token: auth.token!,
+      );
+      if (!mounted) return;
+      await _showSummary(saved);
+      if (!mounted) return;
+      // Kembali ke halaman pemanggil (daftar akan memuat ulang), atau
+      // buka daftar kalau form dibuka dari drawer.
+      final navigator = Navigator.of(context);
+      if (navigator.canPop()) {
+        navigator.pop(true);
+      } else {
+        navigator.pushReplacement(
+          MaterialPageRoute(builder: (context) => const ExperienceListPage()),
+        );
+      }
+    } on ApiException catch (e) {
+      if (!e.isUnauthorized) {
+        messenger.showSnackBar(SnackBar(content: Text(e.message)));
+        return;
+      }
+      // Token dicabut atau kedaluwarsa: hapus sesi dan minta login lagi.
+      auth.clear();
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Sesi habis, silakan login lagi.')),
+      );
+      if (mounted) await ensureLoggedIn(context);
+    } on Exception {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Tidak bisa terhubung ke server')),
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  /// Ringkasan dari respons server, jadi yang tampil adalah yang tersimpan.
+  Future<void> _showSummary(Experience saved) {
+    final start = saved.startedAt;
+    final end = saved.endedAt;
     final rows = {
-      'Judul': _titleController.text.trim(),
-      'Deskripsi': _descriptionController.text.trim(),
-      'Kategori': experienceCategories[_category]!,
-      'Thumbnail': thumbnail.isEmpty ? '-' : thumbnail,
-      'Mulai': formatDate(_startedAt!),
-      'Selesai': _ongoing ? 'Masih berjalan' : formatDate(_endedAt!),
+      'Judul': saved.title,
+      'Deskripsi': saved.description,
+      'Kategori': saved.categoryDisplay,
+      'Thumbnail': saved.thumbnail.isEmpty ? '-' : saved.thumbnail,
+      'Mulai': start == null ? '-' : formatDate(start.toLocal()),
+      'Selesai': saved.isOngoing || end == null
+          ? 'Masih berjalan'
+          : formatDate(end.toLocal()),
     };
-    showDialog(
+    return showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Experience berhasil disimpan!'),
@@ -297,10 +359,10 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                   style: ButtonStyle(
                     backgroundColor: WidgetStateProperty.all(Colors.indigo),
                   ),
-                  onPressed: _save,
-                  child: const Text(
-                    'Simpan',
-                    style: TextStyle(color: Colors.white),
+                  onPressed: _saving ? null : _save,
+                  child: Text(
+                    _saving ? 'Menyimpan...' : 'Simpan',
+                    style: const TextStyle(color: Colors.white),
                   ),
                 ),
               ),

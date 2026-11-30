@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/models/experience.dart';
 import 'package:myportofolio_mobile/screens/experience_detail.dart';
+import 'package:myportofolio_mobile/screens/experience_form.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
 import 'package:provider/provider.dart';
@@ -44,6 +45,19 @@ class _ExperienceListPageState extends State<ExperienceListPage> {
         foregroundColor: Colors.white,
       ),
       drawer: const LeftDrawer(),
+      floatingActionButton: FloatingActionButton(
+        tooltip: 'Tambah Experience',
+        backgroundColor: const Color(0xFF0E7B45),
+        foregroundColor: Colors.white,
+        onPressed: () async {
+          final saved = await Navigator.push<bool>(
+            context,
+            MaterialPageRoute(builder: (context) => const ExperienceFormPage()),
+          );
+          if (saved ?? false) _reload();
+        },
+        child: const Icon(Icons.add),
+      ),
       body: RefreshIndicator(
         onRefresh: _reload,
         child: FutureBuilder<List<Experience>>(
