@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/screens/experience_form.dart';
+import 'package:myportofolio_mobile/screens/experience_list.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
 
@@ -60,6 +61,14 @@ class ItemCard extends StatelessWidget {
           _showPressed(context);
 
           // Navigate ke halaman yang sesuai
+          if (item.name == "Lihat Experience") {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const ExperienceListPage(),
+              ),
+            );
+          }
           if (item.name == "Tambah Proyek") {
             Navigator.push(
               context,
